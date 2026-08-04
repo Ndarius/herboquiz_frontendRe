@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Initialisation des tendances - HerboQuiz</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #191008;
+            color: #f9f6ed;
+        }
+        .card {
+            background: #241912;
+            border: 1px solid #3a2d1e;
+            border-radius: 8px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        h1 { color: #ff4b2e; margin-top: 0; }
+        h2 { color: #FFC24E; }
+        button {
+            background: #ff4b2e;
+            color: #191008;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 10px 10px 0;
+        }
+        button:hover { opacity: 0.9; }
+        button.secondary {
+            background: transparent;
+            border: 1px solid #3a2d1e;
+            color: #f9f6ed;
+        }
+        .success { color: #34D399; margin-top: 10px; }
+        .info { color: #c9c3b4; font-size: 14px; margin-top: 20px; line-height: 1.6; }
+        code { 
+            background: #3a2d1e; 
+            padding: 2px 6px; 
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        pre {
+            background: #3a2d1e;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 13px;
+        }
+        .tendance {
+            display: inline-block;
+            margin: 0 4px;
+        }
+        .up { color: #34D399; }
+        .down { color: #F87171; }
+        .stable { color: #7a7263; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🎯 Initialisation des tendances</h1>
+        <p>Cet outil initialise le localStorage avec un classement précédent, permettant d'afficher immédiatement les flèches de tendance sur la page publique.</p>
+        
+        <h2>Actions</h2>
+        <button onclick="initTendances()">📊 Initialiser avec classement précédent</button>
+        <button onclick="clearTendances()" class="secondary">🗑️ Effacer les tendances</button>
+        <button onclick="viewTendances()" class="secondary">👁️ Voir les données actuelles</button>
+        
+        <div id="result"></div>
+        
+        <div class="info">
+            <h2>ℹ️ Comment ça marche ?</h2>
+            <p>La page publique compare le classement actuel avec le précédent pour afficher les tendances :</p>
+            <ul>
+                <li><span class="tendance up">▲</span> L'équipe a gagné des rangs (vert)</li>
+                <li><span class="tendance down">▼</span> L'équipe a perdu des rangs (rouge)</li>
+                <li><span class="tendance stable">—</span> L'équipe est stable (gris)</li>
+            </ul>
+            
+            <h3>Simulation de progression</h3>
+            <p>Le classement simulé montre :</p>
+            <ul>
+                <li><strong>Les Éclairs</strong> : forte remontée (6e → 4e) <span class="tendance up">▲▲</span></li>
+                <li><strong>Les Aigles</strong> : en tête et stable (1er) <span class="tendance stable">—</span></li>
+                <li><strong>Neurones en Feu</strong> : légère baisse (1er → 2e) <span class="tendance down">▼</span></li>
+                <li><strong>Connaissance Ultime</strong> : en difficulté (5e → 8e) <span class="tendance down">▼▼▼</span></li>
+            </ul>
+            
+            <p><strong>Note :</strong> Ces données seront écrasées au prochain rafraîchissement automatique (toutes les 30 secondes).</p>
+        </div>
+    </div>
+
+    <script>
+        // Classement précédent simulé (avant la dernière manche)
+        const classementPrecedent = {
+            "Neurones en Feu": 1,
+            "Les Aigles": 2,
+            "Quiz Masters": 3,
+            "Brain Storm": 4,
+            "Connaissance Ultime": 5,
+            "Les Éclairs": 6,
+            "Savoir +": 7,
+            "Les Rapides": 8,
+            "Génies en Herbe": 9,
+            "Les Stratèges": 10,
+            "Les Incollables": 11,
+            "Think Fast": 12,
+            "Culture Express": 13,
+            "Question Time": 14,
+            "IQ Warriors": 15,
+            "Les Savants Fous": 16
+        };
+
+        function initTendances() {
+            try {
+                localStorage.setItem('herboquiz-rangs-precedents', JSON.stringify(classementPrecedent));
+                document.getElementById('result').innerHTML = 
+                    '<div class="success">✅ Classement précédent initialisé avec succès !<br>Rechargez la page publique pour voir les tendances.</div>';
+            } catch (e) {
+                document.getElementById('result').innerHTML = 
+                    '<div style="color: #F87171;">❌ Erreur : ' + e.message + '</div>';
+            }
+        }
+
+        function clearTendances() {
+            try {
+                localStorage.removeItem('herboquiz-rangs-precedents');
+                document.getElementById('result').innerHTML = 
+                    '<div class="success">✅ Tendances effacées. La page publique affichera "—" pour tous.</div>';
+            } catch (e) {
+                document.getElementById('result').innerHTML = 
+                    '<div style="color: #F87171;">❌ Erreur : ' + e.message + '</div>';
+            }
+        }
+
+        function viewTendances() {
+            try {
+                const data = localStorage.getItem('herboquiz-rangs-precedents');
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    document.getElementById('result').innerHTML = 
+                        '<div class="success">📊 Données actuelles :</div><pre>' + 
+                        JSON.stringify(parsed, null, 2) + '</pre>';
+                } else {
+                    document.getElementById('result').innerHTML = 
+                        '<div class="info">ℹ️ Aucune donnée de tendance enregistrée.</div>';
+                }
+            } catch (e) {
+                document.getElementById('result').innerHTML = 
+                    '<div style="color: #F87171;">❌ Erreur : ' + e.message + '</div>';
+            }
+        }
+    </script>
+</body>
+</html>
